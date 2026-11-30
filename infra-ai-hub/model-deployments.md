@@ -245,6 +245,26 @@ GlobalStandard allocations are identical across all three environments:
 
 ---
 
+## landuse-report-ai-extraction (test / prod)
+
+Onboarded in test and prod only (not dev), with Content Understanding enabled. The hub
+deploys only the three `gpt-5.6` variants. Content Understanding brings its own `gpt-5.4`,
+`gpt-5.4-mini` and `text-embedding-3-large` on the tenant's Canada Central account, listed in
+[Content Understanding](#content-understanding-per-tenant-accounts-canada-central) below.
+Like the tenants above, it does not yet have a column in the environment tables. Its
+GlobalStandard allocations on the hub are the same in test and prod:
+
+| Model | Version | Quota Limit | landuse (1%) |
+|-------|---------|------------:|-------------:|
+| gpt-5.6-luna | 2026-07-09 | 10,000 | 100 |
+| gpt-5.6-sol | 2026-07-09 | 10,000 | 100 |
+| gpt-5.6-terra | 2026-07-09 | 10,000 | 100 |
+
+> As with `jag-csb-ai-services`, the request was for "gpt-5.6", which is not a deployable
+> model name. All three variants are deployed, each with its own quota pool.
+
+---
+
 ## Content Understanding (per-tenant accounts, Canada Central)
 
 Tenants that set `content_understanding = { enabled = true }` get their own Foundry account (`kind: AIServices`),
@@ -268,15 +288,18 @@ Enabled tenants:
 | Environment | Tenants |
 |-------------|---------|
 | dev | ai-hub-admin, sdpr-invoice-automation |
-| test | sdpr-invoice-automation |
-| prod | — |
+| test | sdpr-invoice-automation, landuse-report-ai-extraction |
+| prod | landuse-report-ai-extraction |
 
 > - **Quota:** capacity 100 is 1% of the 10,000 canadacentral GlobalStandard quota seen for each model in the tools
 >   subscription on 2026-11-16. Quota is per subscription per region, so confirm it in each environment's subscription
 >   before enabling more tenants (`az cognitiveservices usage list --location "canadacentral"`). On 2026-11-17 the dev
 >   subscription showed `gpt-5.4` 400 / 10,000, `gpt-5.4-mini` 0 / 10,000 and `text-embedding-3-large`
 >   1,000 / 30,000 used, which leaves room for both dev tenants. The test subscription showed `gpt-5.4` 600 / 10,000,
->   `gpt-5.4-mini` 0 / 10,000 and `text-embedding-3-large` 900 / 30,000.
+>   `gpt-5.4-mini` 0 / 10,000 and `text-embedding-3-large` 900 / 30,000; adding `landuse-report-ai-extraction` takes
+>   100 more of each. **Prod's canadacentral quota has not been checked yet.** `landuse-report-ai-extraction` is the
+>   first prod tenant to use Content Understanding, so run the command above against the prod subscription before the
+>   first prod apply.
 > - **Lifecycle dates** are from `az cognitiveservices model list -l canadacentral` on 2026-11-16. GlobalStandard is
 >   the only deployment type available for these models in canadacentral.
 > - **Why not `gpt-4.1`:** it is Legacy in canadacentral (retires 2027-04-14).
