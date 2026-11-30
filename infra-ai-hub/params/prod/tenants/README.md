@@ -209,7 +209,7 @@ The `tenants` variable is `map(any)`, so every tenant entry must have the same s
 plan with `all map elements must have the same type` (the same rule applies to `speech_services`).
 
 The tenant file carries **only** `enabled`. Region (`Canada Central`), SKU, model deployments, and diagnostics come from
-`shared_config.content_understanding` in `params/prod/shared.tfvars`. No prod tenant has it enabled yet.
+`shared_config.content_understanding` in `params/prod/shared.tfvars`. In prod it is enabled for `landuse-report-ai-extraction` only.
 
 To opt a tenant in:
 
