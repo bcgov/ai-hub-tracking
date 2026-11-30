@@ -416,12 +416,41 @@ tf_apim_validation_error_retry_if_needed() {
   return 1
 }
 
+# Extracts the lock ID from a terraform "Error releasing the state lock" failure.
+# Prints nothing when the output has no such failure.
+tf_extract_unreleased_lock_id() {
+  local tf_output_file="$1"
+  sed $'s/\x1b\\[[0-9;]*m//g' "$tf_output_file" 2>/dev/null \
+    | awk '/Error releasing the state lock/ { found = 1 } found' \
+    | grep -oE 'ID:[[:space:]]+[0-9a-fA-F-]{36}' \
+    | head -n 1 \
+    | awk '{ print $2 }'
+}
+
+# When the lock-release request itself fails, the blob lease stays held and every retry
+# fails with "state blob is already locked" on this run's own lock. The ID comes from this
+# run's failed release, so force-unlock cannot take a lock held by anyone else: the backend
+# rejects an ID that does not match the current lock.
+tf_release_own_stale_lock_if_needed() {
+  local tf_output_file="$1"
+  local lock_id
+  lock_id="$(tf_extract_unreleased_lock_id "$tf_output_file")"
+  [[ -n "$lock_id" ]] || return 0
+
+  log_warning "State lock ${lock_id} was not released by the failed attempt; force-unlocking it before retry"
+  if ! terraform force-unlock -force "$lock_id"; then
+    log_warning "force-unlock of ${lock_id} failed; the retry may report the state as locked"
+  fi
+}
+
 tf_transient_connection_retry_if_needed() {
   local tf_output_file="$1"
 
-  if grep -qiE 'connection may have been reset|connection reset by peer|TLS handshake timeout|EOF|context deadline exceeded' "$tf_output_file" 2>/dev/null; then
+  # "Too many open connections" is the 503 Privoxy returns when its client-connection cap is reached.
+  if grep -qiE 'connection may have been reset|connection reset by peer|TLS handshake timeout|EOF|context deadline exceeded|Too many open connections' "$tf_output_file" 2>/dev/null; then
     log_warning "Detected transient connection error; waiting before retry"
     sleep 15
+    tf_release_own_stale_lock_if_needed "$tf_output_file"
     return 0
   fi
 

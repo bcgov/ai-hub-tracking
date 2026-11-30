@@ -64,6 +64,9 @@ Or use the repo's [`docker-compose.yml`](../../docker-compose.yml): `docker comp
 Environment variables:
 - `SOCKS_HOST` (default: `host.docker.internal`) — where the SOCKS proxy is reachable from inside the Privoxy container.
 - `SOCKS_PORT` (default: `8228`) — the local SOCKS port that `bastion-proxy.sh` opened.
+- `PRIVOXY_MAX_CLIENT_CONNECTIONS` (default: `512`) — concurrent client connections Privoxy accepts. Privoxy's own
+  default is 128; beyond that it answers `503 Too many open connections`, which the parallel tenant deploy hit
+  through this proxy.
 
 ## 4) Verify the bridge is working
 

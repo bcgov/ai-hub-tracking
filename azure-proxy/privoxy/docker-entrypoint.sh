@@ -6,6 +6,10 @@ LOG_FILE="${PRIVOXY_LOG_FILE:-/var/log/privoxy/logfile}"
 LOG_LEVEL="${PRIVOXY_LOG_LEVEL:-0}"
 SOCKS_HOST="${SOCKS_HOST:-host.docker.internal}"
 SOCKS_PORT="${SOCKS_PORT:-18080}"
+# Privoxy defaults to 128 concurrent client connections and answers extra ones with
+# "503 Too many open connections". Each HTTPS CONNECT tunnel holds a slot while the client
+# keeps it pooled, and the deploy runs every tenant stack in parallel through this proxy.
+MAX_CLIENT_CONNECTIONS="${PRIVOXY_MAX_CLIENT_CONNECTIONS:-512}"
 
 mkdir -p "$(dirname "$LOG_FILE")" /etc/privoxy
 : > "$LOG_FILE" || true
@@ -19,6 +23,8 @@ toggle 1
 enable-remote-toggle 0
 enable-edit-actions 0
 enable-remote-http-toggle 0
+
+max-client-connections $MAX_CLIENT_CONNECTIONS
 
 # Logging
 logdir $(dirname "$LOG_FILE")
