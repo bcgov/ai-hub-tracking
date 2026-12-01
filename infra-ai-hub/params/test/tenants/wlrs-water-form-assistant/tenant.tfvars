@@ -210,15 +210,6 @@ tenant = {
         capacity       = 15 # 4,750 input TPM/PTU => 71,250 input TPM
         content_filter = { base_policy_name = "Microsoft.DefaultV2", filters = [] }
       },
-      # Reasoning Models
-      {
-        name           = "o4-mini"
-        model_name     = "o4-mini"
-        model_version  = "2025-04-16"
-        scale_type     = "GlobalStandard"
-        capacity       = 100 # 1% of 10,000
-        content_filter = { base_policy_name = "Microsoft.DefaultV2", filters = [] }
-      },
       # Embeddings
       {
         name           = "text-embedding-ada-002"
