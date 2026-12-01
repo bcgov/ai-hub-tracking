@@ -11,6 +11,7 @@ ENV PRIVOXY_LISTEN_ADDRESS=0.0.0.0:8118 \
     PRIVOXY_LOG_LEVEL=0 \
     PRIVOXY_LOG_FILE=/var/log/privoxy/logfile \
     SOCKS_HOST=host.docker.internal \
-    SOCKS_PORT=18080
+    SOCKS_PORT=18080 \
+    PRIVOXY_MAX_CLIENT_CONNECTIONS=512
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
