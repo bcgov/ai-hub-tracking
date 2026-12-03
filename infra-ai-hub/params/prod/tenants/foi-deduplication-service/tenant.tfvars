@@ -4,6 +4,7 @@
 # PROD environment configuration for FOI Deduplication Service.
 # Hub models are the three gpt-5.6 variants and four gpt-6 variants
 # (gpt-6-astra, gpt-6-luna, gpt-6-sol, and gpt-6.1-terra for terra).
+# Content Understanding enabled (per-tenant account in Canada Central).
 # =============================================================================
 
 tenant = {
@@ -82,9 +83,12 @@ tenant = {
     enabled = false
   }
 
-  # Content Understanding - MUST be present even if disabled (map(any) type constraint)
+  # Content Understanding - per-tenant Foundry (AIServices) account in Canada Central.
+  # Region, models and capacity come from shared_config.content_understanding.
+  # IMPORTANT: This block MUST be present in every tenant (even if disabled) to keep
+  # the map(any) type consistent across all tenant entries.
   content_understanding = {
-    enabled = false
+    enabled = true
   }
 
   log_analytics = {
