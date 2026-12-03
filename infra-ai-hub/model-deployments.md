@@ -33,6 +33,10 @@ All models listed are available via GlobalStandard SKU without explicit access a
 | gpt-5.6-luna | Chat | 10,000 |
 | gpt-5.6-sol | Chat | 10,000 |
 | gpt-5.6-terra | Chat | 10,000 |
+| gpt-6-astra | Chat | 10,000 |
+| gpt-6-luna | Chat | 10,000 |
+| gpt-6-sol | Chat | 10,000 |
+| gpt-6.1-terra | Chat | 10,000 |
 | o1 | Reasoning | 5,000 |
 | o3-mini | Reasoning | 5,000 |
 | o4-mini | Reasoning | 10,000 |
@@ -262,6 +266,32 @@ GlobalStandard allocations on the hub are the same in test and prod:
 
 > As with `jag-csb-ai-services`, the request was for "gpt-5.6", which is not a deployable
 > model name. All three variants are deployed, each with its own quota pool.
+
+---
+
+## foi-deduplication-service (test / prod)
+
+Onboarded in test and prod only (not dev). It is the first tenant on the `gpt-6` family. The hub
+deploys the three `gpt-5.6` variants and four `gpt-6` variants. Like the tenants above, it does not
+yet have a column in the environment tables. Its GlobalStandard allocations are the same in test and prod:
+
+| Model | Version | Quota Limit | foi-dedup (1%) | Retires |
+|-------|---------|------------:|---------------:|---------|
+| gpt-5.6-luna | 2026-07-09 | 10,000 | 100 | 2028-01-11 |
+| gpt-5.6-sol | 2026-07-09 | 10,000 | 100 | 2028-01-11 |
+| gpt-5.6-terra | 2026-07-09 | 10,000 | 100 | 2028-01-11 |
+| gpt-6-astra | 2026-09-03 | 10,000 | 100 | 2028-01-11 |
+| gpt-6-luna | 2026-09-22 | 10,000 | 100 | 2028-03-11 |
+| gpt-6-sol | 2026-09-22 | 10,000 | 100 | 2028-03-11 |
+| gpt-6.1-terra | 2026-10-26 | 10,000 | 100 | 2027-10-26 |
+
+> - **No `gpt-6-terra`:** the request was for `gpt-6` astra, luna, sol and terra. The Canada East catalog
+>   (checked 2026-12-02) has no `gpt-6-terra`; the only terra in the 6.x line is `gpt-6.1-terra`, which is
+>   deployed in its place. It is GlobalStandard only and retires 2027-10-26, earlier than the other `gpt-6` variants.
+> - **Quota on 2026-12-02**, before this tenant: all four `gpt-6` pools were 0 / 10,000 used in both test and prod.
+>   `gpt-5.6` usage was luna 500, sol 400, terra 400 in test and luna 400, sol 300, terra 300 in prod (of 10,000 each).
+>   This tenant adds 100 to each of the seven pools.
+> - Retirement dates are from `az cognitiveservices model list -l canadaeast` on 2026-12-02.
 
 ---
 
