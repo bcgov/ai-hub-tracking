@@ -114,18 +114,37 @@ tenant = {
 
   user_management = {
     seed_members = {
-      admin = [
+      admin = [        
+        "frankie.chan@gov.bc.ca",
+        "blair.davies@gov.bc.ca",
+        "christopher.epp@gov.bc.ca",
+        "kaushik.gummaraju@gov.bc.ca",
+        "nicholas.2.kan@gov.bc.ca",
+        "daniela.mitre@gov.bc.ca",
+        "wayne.pulis@gov.bc.ca",
         "pushkar.purohit@gov.bc.ca",
         "mohinder.sasan@gov.bc.ca",
-        "nicholas.2.kan@gov.bc.ca",
-        "don.varghese@gov.bc.ca"
+        "mina.sobhi@gov.bc.ca",
+        "anna.tuisheva@gov.bc.ca",
+        "anish.varghese@gov.bc.ca",
+        "don.varghese@gov.bc.ca",
+        "jonah.zhao@gov.bc.ca"
       ]
-      write = [
-        "kaushik.gummaraju@gov.bc.ca",
-        "daniela.mitre@gov.bc.ca",
+      write = [        
+        "frankie.chan@gov.bc.ca",
         "blair.davies@gov.bc.ca",
+        "christopher.epp@gov.bc.ca",
+        "kaushik.gummaraju@gov.bc.ca",
         "nicholas.2.kan@gov.bc.ca",
-        "don.varghese@gov.bc.ca"
+        "daniela.mitre@gov.bc.ca",
+        "wayne.pulis@gov.bc.ca",
+        "pushkar.purohit@gov.bc.ca",
+        "mohinder.sasan@gov.bc.ca",
+        "mina.sobhi@gov.bc.ca",
+        "anna.tuisheva@gov.bc.ca",
+        "anish.varghese@gov.bc.ca",
+        "don.varghese@gov.bc.ca",
+        "jonah.zhao@gov.bc.ca"
       ]
       read = [
         "abitinder.dhindsa@gov.bc.ca"
