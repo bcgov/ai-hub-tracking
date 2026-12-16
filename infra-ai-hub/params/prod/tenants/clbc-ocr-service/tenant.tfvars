@@ -2,9 +2,10 @@
 # TENANT: CLBC OCR Service - PROD ENVIRONMENT
 # =============================================================================
 # PROD environment configuration for CLBC OCR Service.
-# Document Intelligence + Storage only. Key Vault, AI Search, Cosmos DB,
-# Speech and OpenAI model deployments are disabled. Every block keeps its full
-# shape (even when disabled) for map(any) element-type uniformity across tenants.
+# Document Intelligence + Storage, with the three gpt-5.6 variants on the hub.
+# Key Vault, AI Search, Cosmos DB, Speech and Content Understanding are disabled.
+# Every block keeps its full shape (even when disabled) for map(any)
+# element-type uniformity across tenants.
 # =============================================================================
 
 tenant = {
@@ -99,22 +100,54 @@ tenant = {
     sku            = "PerGB2018"
   }
 
-  # No model deployments - this tenant uses Document Intelligence only. APIM keys
-  # OpenAI routing off length(model_deployments), so no /openai backend is created.
+  # Hub model deployments: the three gpt-5.6 variants, alongside Document
+  # Intelligence. APIM keys OpenAI routing off
+  # length(model_deployments), so the /openai backend is created by this list.
   openai = {
-    enabled = false
+    enabled = true
     sku     = "S0"
     diagnostics = {
       log_groups        = ["allLogs"]
       log_categories    = []
       metric_categories = ["AllMetrics"]
     }
-    model_deployments = []
+    # content_filter key MUST be present on every deployment across ALL tenants
+    # so Terraform's map(any) can infer a uniform element type. Microsoft.DefaultV2
+    # with empty filters uses Azure's built-in policy (no custom RAI resource created).
+    #
+    # gpt-5.6 is not deployable by that name; the catalog offers three variants,
+    # each with its own 10,000 TPM GlobalStandard quota in Canada East.
+    model_deployments = [
+      {
+        name           = "gpt-5.6-luna"
+        model_name     = "gpt-5.6-luna"
+        model_version  = "2026-07-09"
+        scale_type     = "GlobalStandard"
+        capacity       = 100 # 1% of 10,000
+        content_filter = { base_policy_name = "Microsoft.DefaultV2", filters = [] }
+      },
+      {
+        name           = "gpt-5.6-sol"
+        model_name     = "gpt-5.6-sol"
+        model_version  = "2026-07-09"
+        scale_type     = "GlobalStandard"
+        capacity       = 100 # 1% of 10,000
+        content_filter = { base_policy_name = "Microsoft.DefaultV2", filters = [] }
+      },
+      {
+        name           = "gpt-5.6-terra"
+        model_name     = "gpt-5.6-terra"
+        model_version  = "2026-07-09"
+        scale_type     = "GlobalStandard"
+        capacity       = 100 # 1% of 10,000
+        content_filter = { base_policy_name = "Microsoft.DefaultV2", filters = [] }
+      },
+    ]
   }
 
   user_management = {
     seed_members = {
-      admin = [        
+      admin = [
         "frankie.chan@gov.bc.ca",
         "blair.davies@gov.bc.ca",
         "christopher.epp@gov.bc.ca",
@@ -130,7 +163,7 @@ tenant = {
         "don.varghese@gov.bc.ca",
         "jonah.zhao@gov.bc.ca"
       ]
-      write = [        
+      write = [
         "frankie.chan@gov.bc.ca",
         "blair.davies@gov.bc.ca",
         "christopher.epp@gov.bc.ca",
@@ -163,7 +196,8 @@ tenant = {
       enabled           = true
       tokens_per_minute = 1000
     }
-    # PII redaction only runs on /openai routes; no effect without model deployments
+    # PII redaction runs on /openai routes, so it now applies to the gpt-5.6
+    # deployments. Left disabled (unchanged from onboarding).
     pii_redaction = {
       enabled             = false
       fail_closed         = false
